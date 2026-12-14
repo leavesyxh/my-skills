@@ -26,6 +26,17 @@
       "tags": ["向上汇报", "数据分析报告", "PPT大纲", "结构化写作"],
       "created": "2026-12-14",
       "updated": "2026-12-14"
+    },
+    {
+      "name": "yexh-skill-lifecycle-skill",
+      "version": "1.0.0",
+      "description": "创建、更新、发布 skill 的固定流程规范：唯一真相源、registry 登记、校验、junction 挂载、git 提交打 tag 推送。",
+      "domain": "ai-workflow",
+      "path": "domains/ai-workflow/yexh-skill-lifecycle-skill",
+      "entry": "SKILL.md",
+      "tags": ["skill管理", "工作流", "版本发布"],
+      "created": "2026-12-14",
+      "updated": "2026-12-14"
     }
   ]
 }
