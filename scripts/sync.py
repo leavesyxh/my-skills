@@ -22,7 +22,8 @@ def is_junction(p: Path) -> bool:
     if not p.exists():
         return False
     # Windows junction 表现为 reparse point
-    return bool(p.is_dir() and p.stat().st_file_attributes & 0x400)
+    # 用 lstat：stat 会跟随 junction 到目标目录，丢失 reparse 标志
+    return bool(p.is_dir() and p.lstat().st_file_attributes & 0x400)
 
 
 def create_junction(link: Path, target: Path) -> bool:
