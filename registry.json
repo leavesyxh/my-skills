@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "workspace": "yexh-skills-workspace",
+  "description": "Skill 资产登记中心。每个 skill 一个条目，工作台、CI、打包脚本均读取本文件。",
+  "version": "1.0.0",
+  "updated": "2026-12-14",
+  "skills": [
+    {
+      "name": "yexh-productprototypedesign-skill",
+      "version": "1.0.0",
+      "description": "面向 B 端运营/风控/监控类产品的原型设计方法论，看-报-查-处-评闭环与单文件 HTML 原型工程规范。",
+      "domain": "product-design",
+      "path": "domains/product-design/yexh-productprototypedesign-skill",
+      "entry": "SKILL.md",
+      "tags": ["产品原型", "风控", "运营工作台", "闭环设计"],
+      "created": "2026-12-14",
+      "updated": "2026-12-14"
+    }
+  ]
+}

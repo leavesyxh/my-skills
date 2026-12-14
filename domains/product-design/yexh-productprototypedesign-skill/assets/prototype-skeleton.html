@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B端运营工作台原型骨架</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --panel:#fff; --line:#e6eaf1; --ink:#182234; --sub:#63718a; --dim:#9aa6b8;
+    --ai:#7c3aed; --ai-bg:#f3edff; --blue:#2563eb; --green:#059669;
+    --amber:#d97706; --red:#dc2626;
+    --shadow:0 1px 3px rgba(20,30,60,.06),0 8px 24px rgba(20,30,60,.04);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;height:100vh;overflow:hidden}
+  .app{display:flex;flex-direction:column;height:100vh}
+  .topbar{height:56px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 24px;font-weight:800}
+  .topbar .logo{color:var(--ai);display:flex;align-items:center;gap:8px}
+  .layout{display:flex;flex:1;min-height:0}
+  .side{width:200px;background:var(--panel);border-right:1px solid var(--line);padding:16px 12px;flex-shrink:0}
+  .nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;color:var(--sub);cursor:pointer;margin-bottom:3px;font-size:13.5px}
+  .nav:hover{background:var(--bg)}
+  .nav.on{background:var(--ai-bg);color:var(--ai);font-weight:700}
+  .main{flex:1;min-width:0;overflow-y:auto;padding:26px 30px}
+  .page{display:none}.page.on{display:block}
+  .page-head{margin-bottom:18px}.page-head h1{font-size:22px}.page-head p{color:var(--sub);font-size:13px;margin-top:4px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+  .kpi .lb{font-size:12.5px;color:var(--sub)}.kpi .vl{font-size:26px;font-weight:800;margin:6px 0 2px}.kpi .dt{font-size:12px;color:var(--dim)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px}
+  .card .ch{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+  .card .ch b{font-size:14px}.card .ch .more{font-size:12px;color:var(--ai)}
+  .card .cb{padding:16px 18px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--sub);font-weight:600;font-size:12px}
+  tr[data-pname]{cursor:pointer}tr[data-pname]:hover{background:var(--bg)}
+  .st{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;background:var(--bg)}
+  .st.p0{background:var(--red-bg);color:var(--red)}.st.ok{background:var(--green-bg);color:var(--green)}
+  .btn{border:1px solid var(--line);background:var(--panel);padding:8px 14px;border-radius:8px;font-size:13px;cursor:pointer}
+  .btn.pri{background:var(--ai);color:#fff;border-color:var(--ai)}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .tabs button{border:1px solid var(--line);background:var(--panel);padding:6px 12px;border-radius:7px;font-size:12.5px;color:var(--sub);cursor:pointer}
+  .tabs button.on{background:var(--ai);color:#fff;border-color:var(--ai)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  /* 弹窗 */
+  .modal{position:fixed;inset:0;background:rgba(15,20,40,.42);z-index:80;display:none;align-items:center;justify-content:center;padding:20px}
+  .modal.on{display:flex}
+  .mbox{background:var(--panel);border-radius:14px;width:560px;max-width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 24px 70px rgba(20,30,60,.28)}
+  .mh{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .mh .x{cursor:pointer;color:var(--sub);font-size:20px}
+  .mb{padding:20px}.mf{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px}
+  /* 趋势图 */
+  .trend-svg{width:100%;height:auto;display:block}
+  .note{font-size:11.5px;color:var(--dim);line-height:1.6;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar"><span class="logo">✦ B端运营工作台原型骨架</span></div>
+  <div class="layout">
+    <aside class="side" id="sideNav">
+      <div class="nav on" data-p="overview">▦ 总览</div>
+      <div class="nav" data-p="workbench">◈ 研判台</div>
+      <div class="nav" data-p="eval">▤ 效果评估</div>
+    </aside>
+    <main class="main">
+      <!-- 总览 -->
+      <section class="page on" id="overview">
+        <div class="page-head"><h1>总览</h1><p>全局指标 + 异常信号</p></div>
+        <div class="kpis" id="ovKpis"></div>
+        <div class="card"><div class="ch"><b>对象列表</b><span class="more">点击进入研判</span></div>
+          <div class="cb"><table><thead><tr><th>对象</th><th>信号</th><th>等级</th></tr></thead><tbody id="ovRows"></tbody></table></div>
+        </div>
+      </section>
+      <!-- 研判台：多入口 + 按入口裁剪 -->
+      <section class="page" id="workbench">
+        <div class="page-head"><h1>研判台</h1><p>按入口裁剪输出 · 勾选联动</p></div>
+        <div class="tabs" id="modeTabs"></div>
+        <div class="grid2">
+          <div class="card"><div class="ch"><b id="panelTitle">专属结果</b></div><div class="cb" id="panelBody"></div></div>
+          <div class="card"><div class="ch"><b>智能研判摘要</b><span class="more">✦ 依据联动</span></div>
+            <div class="cb"><div id="summaryEvidence" style="font-size:12.5px;color:var(--sub);margin-bottom:8px"></div>
+              <div id="ugRows"></div>
+              <button class="btn pri" style="margin-top:12px" onclick="sendToAct()">送入处置 →</button></div>
+          </div>
+        </div>
+      </section>
+      <!-- 效果评估：列表 → 点击弹窗看趋势 -->
+      <section class="page" id="eval">
+        <div class="page-head"><h1>效果评估</h1><p>点击任一策略 · 查看指标趋势</p></div>
+        <div class="kpis" id="evalKpis"></div>
+        <div class="card"><div class="ch"><b>策略效果</b><span class="more" id="evalMeta"></span></div>
+          <div class="cb"><table><thead><tr><th>策略</th><th>命中</th><th>准确率</th><th>误伤率</th></tr></thead><tbody id="evalRows"></tbody></table></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- 趋势弹窗 -->
+<div class="modal" id="trendModal">
+  <div class="mbox" style="width:820px">
+    <div class="mh"><b id="tmTitle">指标趋势</b><span class="x" onclick="closeTrend()">×</span></div>
+    <div class="mb">
+      <div class="tabs" id="trendTabs"></div>
+      <svg class="trend-svg" id="trendSvg" viewBox="0 0 900 280"></svg>
+      <div class="note" id="trendNote"></div>
+    </div>
+    <div class="mf"><button class="btn pri" onclick="closeTrend()">关闭</button></div>
+  </div>
+</div>
+
+<script>
+/* ===== 单一数据源 ===== */
+const OBJECTS=[
+  {id:'u10023', name:'对象 A', signal:'同IP关联12号', level:'P0'},
+  {id:'u10087', name:'对象 B', signal:'黑金净流出16.5万', level:'P1'},
+  {id:'u10561', name:'对象 C', signal:'低经验+低V', level:'P2'}
+];
+const MODES={
+  ticket:{label:'工单带入', panel:'工单情况', rows:[['命中规则','同IP+低V'],['命中人数','12 人']]},
+  uid:{label:'用户 UID', panel:'用户画像', rows:[['低经验','是'],['关联账号','12 个']]},
+  track:{label:'场地 ID', panel:'用户画像分布', rows:[['首玩占比','38%'],['低V占比','58%']]}
+};
+const STRATEGIES=[
+  {name:'策略甲', hits:862, falseRate:4.2},
+  {name:'策略乙', hits:176, falseRate:0.8},
+  {name:'策略丙', hits:134, falseRate:2.6}
+];
+const METRICS=[{key:'accuracy',name:'准确率',color:'#2563eb',target:99},{key:'falseRate',name:'误伤率',color:'#dc2626',target:2}];
+const DAYS=['12-01','12-02','12-03','12-04','12-05','12-06','12-07'];
+
+/* ===== 页面切换 ===== */
+function goPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nav').forEach(n=>n.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  document.querySelector(`.nav[data-p="${id}"]`)?.classList.add('on');
+  document.querySelector('.main').scrollTop=0;
+}
+document.getElementById('sideNav').addEventListener('click',e=>{
+  const nav=e.target.closest('.nav'); if(nav)goPage(nav.dataset.p);
+});
+
+/* ===== 总览：数据驱动渲染 ===== */
+function renderOverview(){
+  document.getElementById('ovKpis').innerHTML=`
+    <div class="kpi"><div class="lb">对象总数</div><div class="vl">${OBJECTS.length}</div><div class="dt">今日聚合</div></div>
+    <div class="kpi"><div class="lb">P0 异常</div><div class="vl" style="color:var(--red)">1</div><div class="dt">需优先处理</div></div>
+    <div class="kpi"><div class="lb">命中规则</div><div class="vl">3</div><div class="dt">运行中</div></div>
+    <div class="kpi"><div class="lb">挽回金币</div><div class="vl" style="color:var(--green)">4.2万</div><div class="dt">累计</div></div>`;
+  document.getElementById('ovRows').innerHTML=OBJECTS.map(o=>`
+    <tr onclick="goPage('workbench')" style="cursor:pointer"><td>${o.id} ${o.name}</td><td>${o.signal}</td>
+    <td><span class="st ${o.level==='P0'?'p0':''}">${o.level}</span></td></tr>`).join('');
+}
+
+/* ===== 研判台：入口裁剪 + 勾选联动 ===== */
+let mode='ticket';
+function initModes(){
+  document.getElementById('modeTabs').innerHTML=Object.entries(MODES).map(([k,v])=>
+    `<button data-k="${k}" class="${k===mode?'on':''}" onclick="setMode('${k}')">${v.label}</button>`).join('');
+  renderWorkbench();
+}
+function setMode(m){mode=m;
+  document.querySelectorAll('#modeTabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===m));
+  renderWorkbench();
+}
+function renderWorkbench(){
+  const d=MODES[mode];
+  document.getElementById('panelTitle').textContent=d.panel;
+  document.getElementById('panelBody').innerHTML=d.rows.map(r=>
+    `<label style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+       <input type="checkbox" class="ev" data-ev="${r[0]}" checked onchange="refreshSummary()"> ${r[0]}：${r[1]}</label>`).join('');
+  document.getElementById('ugRows').innerHTML=OBJECTS.slice(0,mode==='uid'?1:2).map(o=>
+    `<div style="padding:6px 0;border-bottom:1px solid var(--line);font-size:12.5px">
+       <input type="checkbox" class="ugck" checked> ${o.id} · ${o.signal}</div>`).join('');
+  refreshSummary();
+}
+function refreshSummary(){
+  const picked=[...document.querySelectorAll('.ev:checked')].filter(c=>c.offsetParent!==null).map(c=>c.dataset.ev);
+  document.getElementById('summaryEvidence').innerHTML=`✦ 研判依据（已勾选 ${picked.length} 项）：${picked.join(' · ')||'无'}`;
+}
+function sendToAct(){
+  const n=[...document.querySelectorAll('.ugck:checked')].length;
+  alert(`已将 ${n} 个对象送入处置中心（来源：${MODES[mode].label}）`);
+}
+
+/* ===== 效果评估：列表 → 弹窗趋势 ===== */
+let curMetric='accuracy', curStrategy=null;
+function initEval(){
+  const wf=(STRATEGIES.reduce((s,x)=>s+x.hits*x.falseRate,0)/STRATEGIES.reduce((s,x)=>s+x.hits,0)).toFixed(1);
+  document.getElementById('evalKpis').innerHTML=`
+    <div class="kpi"><div class="lb">识别准确率</div><div class="vl">${(100-wf).toFixed(1)}%</div><div class="dt">目标 99%</div></div>
+    <div class="kpi"><div class="lb">误伤率</div><div class="vl">${wf}%</div><div class="dt">加权</div></div>
+    <div class="kpi"><div class="lb">策略数</div><div class="vl">${STRATEGIES.length}</div><div class="dt">运行中</div></div>
+    <div class="kpi"><div class="lb">累计命中</div><div class="vl">${STRATEGIES.reduce((s,x)=>s+x.hits,0)}</div><div class="dt">今日</div></div>`;
+  document.getElementById('evalMeta').textContent=`共 ${STRATEGIES.length} 条 · 点击查看趋势`;
+  document.getElementById('evalRows').innerHTML=STRATEGIES.map(s=>`
+    <tr data-pname="${s.name}" onclick="openTrend('${s.name}')"><td>${s.name}</td><td>${s.hits}</td>
+    <td>${(100-s.falseRate).toFixed(1)}%</td><td>${s.falseRate}%</td></tr>`).join('');
+  document.getElementById('trendTabs').innerHTML=METRICS.map(m=>
+    `<button data-k="${m.key}" class="${m.key===curMetric?'on':''}" onclick="setMetric('${m.key}')">${m.name}</button>`).join('');
+}
+function setMetric(k){curMetric=k;
+  document.querySelectorAll('#trendTabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  renderTrend();
+}
+function openTrend(name){curStrategy=name;
+  document.getElementById('tmTitle').textContent=`${name} · 指标趋势`;
+  renderTrend();
+  document.getElementById('trendModal').classList.add('on');
+}
+function closeTrend(){document.getElementById('trendModal').classList.remove('on')}
+function renderTrend(){
+  const m=METRICS.find(x=>x.key===curMetric);
+  const s=STRATEGIES.find(x=>x.name===curStrategy)||STRATEGIES[0];
+  const cur=m.key==='accuracy'?100-s.falseRate:s.falseRate;
+  const vals=DAYS.map((_,i)=>m.key==='accuracy'?Math.min(100,cur-1+(i%3)*0.4):Math.max(0,cur-0.8+(i%3)*0.3));
+  const W=900,H=280,L=56,R=24,T=20,B=40,pw=W-L-R,ph=H-T-B;
+  const lo=Math.min(...vals,m.target)-0.8, hi=Math.max(...vals,m.target)+0.8;
+  const px=i=>L+pw*i/(vals.length-1), py=v=>T+ph*(1-(v-lo)/(hi-lo||1));
+  let g='';
+  for(let i=0;i<=4;i++){const y=T+ph*i/4;g+=`<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="#eef1f6"/>`;
+    g+=`<text x="${L-8}" y="${y+4}" text-anchor="end" font-size="11" fill="#9aa6b8">${(hi-(hi-lo)*i/4).toFixed(1)}</text>`}
+  const ty=py(m.target);
+  g+=`<line x1="${L}" y1="${ty}" x2="${W-R}" y2="${ty}" stroke="${m.color}" stroke-dasharray="6 5" opacity=".5"/>`;
+  const pts=vals.map((v,i)=>`${px(i)},${py(v)}`).join(' ');
+  g+=`<polyline points="${pts}" fill="none" stroke="${m.color}" stroke-width="2.5"/>`;
+  vals.forEach((v,i)=>{g+=`<circle cx="${px(i)}" cy="${py(v)}" r="3.5" fill="#fff" stroke="${m.color}" stroke-width="2"><title>${DAYS[i]}：${v.toFixed(1)}</title></circle>`;
+    g+=`<text x="${px(i)}" y="${H-B+20}" text-anchor="middle" font-size="10" fill="#9aa6b8">${DAYS[i]}</text>`});
+  document.getElementById('trendSvg').innerHTML=g;
+  document.getElementById('trendNote').textContent=`目标线 ${m.target} · 悬停数据点看每日值 · 演示数据`;
+}
+
+/* ===== 初始化 ===== */
+renderOverview(); initModes(); initEval();
+</script>
+</body>
+</html>
