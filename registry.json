@@ -15,6 +15,17 @@
       "tags": ["产品原型", "风控", "运营工作台", "闭环设计"],
       "created": "2026-12-14",
       "updated": "2026-12-14"
+    },
+    {
+      "name": "yexh-structuredreporting-skill",
+      "version": "1.0.0",
+      "description": "面向数据分析师的向上汇报写作方法论：结论先行、SCQ开场、归纳分组、行动导向，覆盖数据分析报告与PPT大纲。",
+      "domain": "data-analysis",
+      "path": "domains/data-analysis/yexh-structuredreporting-skill",
+      "entry": "SKILL.md",
+      "tags": ["向上汇报", "数据分析报告", "PPT大纲", "结构化写作"],
+      "created": "2026-12-14",
+      "updated": "2026-12-14"
     }
   ]
 }
